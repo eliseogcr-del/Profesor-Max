@@ -1,0 +1,2 @@
+# Este proyecto usa solo la librería estándar de Python (no necesita instalar nada extra).
+# Este archivo existe únicamente para que plataformas como Render detecten el proyecto como Python.

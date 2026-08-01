@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase de Álgebra con el Profesor Max</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=Space+Mono:wght@700&display=swap');
+
+  :root{
+    --chalk-green: #223d31;
+    --chalk-green-dark: #182b23;
+    --chalk-white: #f5f1e8;
+    --chalk-yellow: #f4b942;
+    --chalk-coral: #e8623d;
+    --chalk-blue: #6fa8c9;
+    --wood: #7a5138;
+    --wood-dark: #5e3d29;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: var(--wood-dark);
+    background-image:
+      linear-gradient(90deg, rgba(0,0,0,0.15) 1px, transparent 1px),
+      linear-gradient(var(--wood) , var(--wood));
+    background-size: 40px 100%, 100% 100%;
+    font-family: 'Nunito', sans-serif;
+    color: var(--chalk-white);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+  }
+
+  .aula{
+    width:100%;
+    max-width:1180px;
+    background: var(--chalk-green);
+    border-radius: 18px;
+    border: 14px solid var(--wood);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 60px rgba(0,0,0,0.25);
+    padding: 28px;
+    position:relative;
+  }
+
+  .aula::before{
+    content:"";
+    position:absolute;
+    inset:14px;
+    border:2px dashed rgba(245,241,232,0.06);
+    border-radius: 10px;
+    pointer-events:none;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom: 22px;
+  }
+
+  header h1{
+    font-family:'Fredoka', sans-serif;
+    font-size: clamp(24px, 4vw, 34px);
+    margin: 0 0 4px 0;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.2);
+  }
+
+  header p{
+    margin:0;
+    opacity:0.75;
+    font-weight:600;
+    font-size:14px;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 820px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  /* --- Panel de Max --- */
+  .max-panel{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .max-frame{
+    aspect-ratio: 3/4;
+    border-radius: 14px;
+    border: 4px solid var(--chalk-yellow);
+    background: #0f1e18;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  }
+
+  .max-frame video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transform: scaleX(-1);
+  }
+
+  .max-avatar-img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  .max-placeholder{
+    text-align:center;
+    padding: 16px;
+    font-size:13px;
+    line-height:1.5;
+    opacity:0.8;
+  }
+
+  .max-placeholder strong{ color: var(--chalk-yellow); }
+
+  .cam-select{
+    width:100%;
+    padding:8px 10px;
+    border-radius:8px;
+    border:none;
+    background: rgba(245,241,232,0.1);
+    color: var(--chalk-white);
+    font-family:'Nunito', sans-serif;
+    font-size:12px;
+    font-weight:600;
+  }
+
+  .speech-bubble{
+    background: var(--chalk-white);
+    color: var(--chalk-green-dark);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-weight:700;
+    font-size:14px;
+    line-height:1.4;
+    position:relative;
+    min-height: 60px;
+  }
+
+  .speech-bubble::before{
+    content:"";
+    position:absolute;
+    top:-8px;
+    left: 30px;
+    border-width: 0 8px 8px 8px;
+    border-style: solid;
+    border-color: transparent transparent var(--chalk-white) transparent;
+  }
+
+  /* --- Pizarra de ejercicios --- */
+  .board{
+    display:flex;
+    flex-direction:column;
+    gap: 18px;
+  }
+
+  .problem-card{
+    background: rgba(245,241,232,0.04);
+    border: 2px solid rgba(245,241,232,0.15);
+    border-radius: 14px;
+    padding: 24px;
+    text-align:center;
+  }
+
+  .problem-eyebrow{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing: 1.5px;
+    opacity:0.6;
+    font-weight:800;
+    margin-bottom: 10px;
+  }
+
+  .equation{
+    font-family:'Space Mono', monospace;
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight:700;
+    letter-spacing: 2px;
+    margin: 6px 0 18px 0;
+  }
+
+  .blank{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width: 1.3em;
+    height: 1.1em;
+    border: 3px solid var(--chalk-yellow);
+    border-radius: 8px;
+    vertical-align: middle;
+    color: var(--chalk-yellow);
+    transform: rotate(-1deg);
+  }
+
+  .blank.filled{
+    color: var(--chalk-white);
+    border-style: solid;
+  }
+
+  .tiles{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .tile{
+    font-family:'Space Mono', monospace;
+    font-size: 20px;
+    font-weight:700;
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    border: none;
+    background: var(--chalk-blue);
+    color: var(--chalk-green-dark);
+    cursor:pointer;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+
+  .tile:hover{ transform: translateY(-3px); background: var(--chalk-yellow); }
+  .tile:active{ transform: translateY(0); }
+
+  .controls-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:hover{ transform: translateY(-2px); }
+
+  .btn-mic{ background: var(--chalk-coral); color: var(--chalk-white); }
+  .btn-mic.listening{ background: #ff8a65; box-shadow: 0 0 0 6px rgba(232,98,61,0.25); }
+  .btn-next{ background: var(--chalk-yellow); color: var(--chalk-green-dark); }
+  .btn-ghost{ background: transparent; color: var(--chalk-white); border: 2px solid rgba(245,241,232,0.3); }
+
+  .text-fallback{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin-top: 10px;
+  }
+
+  .text-fallback input{
+    font-family:'Space Mono', monospace;
+    font-size: 16px;
+    width: 90px;
+    text-align:center;
+    border-radius: 8px;
+    border: 2px solid rgba(245,241,232,0.3);
+    background: rgba(0,0,0,0.2);
+    color: var(--chalk-white);
+    padding: 8px;
+  }
+
+  .progress{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-top: 4px;
+  }
+  .dot{
+    width:8px; height:8px; border-radius:50%;
+    background: rgba(245,241,232,0.2);
+  }
+  .dot.done{ background: var(--chalk-yellow); }
+
+  .story-panel{
+    background: rgba(244,185,66,0.08);
+    border: 2px dashed rgba(244,185,66,0.4);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .story-text{
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .chat-panel{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .chat-messages{
+    max-height: 160px;
+    overflow-y: auto;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding-right: 4px;
+  }
+
+  .chat-msg{
+    font-size: 12px;
+    line-height:1.4;
+    padding: 6px 10px;
+    border-radius: 8px;
+    max-width: 90%;
+  }
+
+  .chat-msg.user{
+    align-self:flex-end;
+    background: var(--chalk-blue);
+    color: var(--chalk-green-dark);
+    font-weight:700;
+  }
+
+  .chat-msg.max{
+    align-self:flex-start;
+    background: rgba(245,241,232,0.12);
+  }
+
+  .equation-history{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .eq-line{
+    font-family:'Space Mono', monospace;
+    font-size: clamp(22px, 4.5vw, 36px);
+    font-weight:700;
+    letter-spacing: 1px;
+    opacity: 0;
+    transform: translateY(-6px);
+    animation: eqAppear 0.35s ease forwards;
+  }
+
+  .eq-line.active{ color: var(--chalk-yellow); }
+
+  @keyframes eqAppear{
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .step-label{
+    font-size: 14px;
+    font-weight:700;
+    opacity:0.85;
+    margin-bottom: 12px;
+    line-height:1.5;
+  }
+
+  .tile.correct-op{
+    background: var(--chalk-yellow) !important;
+  }
+
+  .tile.wrong-op{
+    background: #c0503a !important;
+    color: var(--chalk-white) !important;
+  }
+
+  .setup-note{
+    font-size: 11px;
+    opacity: 0.55;
+    text-align:center;
+    margin-top: 18px;
+    line-height:1.6;
+  }
+
+  .menu-screen{
+    padding: 20px 0 10px 0;
+  }
+
+  .mode-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .mode-card{
+    background: rgba(245,241,232,0.05);
+    border: 2px solid rgba(245,241,232,0.15);
+    border-radius: 16px;
+    padding: 26px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .mode-card:hover{
+    transform: translateY(-4px);
+    border-color: var(--chalk-yellow);
+    background: rgba(244,185,66,0.08);
+  }
+
+  .mode-card .mode-icon{
+    font-size: 40px;
+    margin-bottom: 10px;
+  }
+
+  .mode-card h3{
+    font-family:'Fredoka', sans-serif;
+    margin: 0 0 8px 0;
+    font-size: 19px;
+  }
+
+  .mode-card p{
+    font-size: 13px;
+    opacity: 0.75;
+    margin:0;
+    line-height:1.5;
+  }
+
+  .mode-card.disabled{
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .mode-card.disabled:hover{
+    transform:none;
+    border-color: rgba(245,241,232,0.15);
+    background: rgba(245,241,232,0.05);
+  }
+
+  .mode-badge{
+    display:inline-block;
+    font-size: 10px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    background: var(--chalk-yellow);
+    color: var(--chalk-green-dark);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 8px;
+  }
+
+  .back-btn{
+    margin-bottom: 14px;
+  }
+
+  .hint-bubble{
+    margin-top: 14px;
+    background: rgba(111,168,201,0.12);
+    border-left: 3px solid var(--chalk-blue);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+
+  /* Modelo de barras */
+  .bar-model{
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+    margin: 10px 0 4px 0;
+  }
+
+  .bar-row{
+    display:flex;
+    height: 40px;
+    border-radius: 8px;
+    overflow:hidden;
+    border: 2px solid rgba(245,241,232,0.25);
+  }
+
+  .bar-segment{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size: 14px;
+  }
+
+  .bar-known{ background: var(--chalk-blue); color: var(--chalk-green-dark); }
+  .bar-unknown{
+    background: repeating-linear-gradient(45deg, var(--chalk-yellow), var(--chalk-yellow) 8px, #e0a52f 8px, #e0a52f 16px);
+    color: var(--chalk-green-dark);
+  }
+  .bar-total-label{
+    font-size: 11px;
+    opacity:0.7;
+    text-align:center;
+    margin-top: 2px;
+  }
+
+  /* Espacios para armar la ecuación */
+  .eq-slots{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap: 8px;
+    margin: 10px 0 16px 0;
+    min-height: 50px;
+  }
+
+  .eq-slot{
+    width: 56px;
+    height: 50px;
+    border: 3px dashed rgba(245,241,232,0.3);
+    border-radius: 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Space Mono', monospace;
+    font-size: 20px;
+    font-weight:700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .eq-slot.filled{
+    border-style: solid;
+    border-color: var(--chalk-yellow);
+    background: rgba(244,185,66,0.12);
+    cursor:pointer;
+  }
+
+  .eq-slot.dragover{
+    border-color: var(--chalk-coral);
+    background: rgba(232,98,61,0.15);
+  }
+
+  .eq-slot.wrong-shake{
+    animation: shake 0.4s ease;
+    border-color: var(--chalk-coral);
+  }
+
+  @keyframes shake{
+    0%, 100%{ transform: translateX(0); }
+    25%{ transform: translateX(-4px); }
+    75%{ transform: translateX(4px); }
+  }
+
+  /* Piezas arrastrables */
+  .tile-tray{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 10px;
+    background: rgba(245,241,232,0.03);
+    border-radius: 10px;
+  }
+
+  .drag-tile{
+    font-family:'Space Mono', monospace;
+    font-size: 18px;
+    font-weight:700;
+    min-width: 48px;
+    height: 48px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--chalk-coral);
+    color: var(--chalk-white);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor: grab;
+    user-select:none;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+
+  .drag-tile:active{ cursor:grabbing; }
+  .drag-tile.selected{ box-shadow: 0 0 0 3px var(--chalk-yellow); }
+  .drag-tile.dragging{ opacity: 0.4; }
+
+  .name-card{
+    max-width: 420px;
+    margin: 0 auto;
+    text-align:center;
+    padding: 20px 0;
+  }
+
+  .level-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .level-card{
+    background: rgba(245,241,232,0.05);
+    border: 2px solid rgba(245,241,232,0.15);
+    border-radius: 14px;
+    padding: 18px 10px;
+    text-align:center;
+    cursor:pointer;
+    font-weight:700;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .level-card:hover{
+    transform: translateY(-3px);
+    border-color: var(--chalk-yellow);
+  }
+
+  .level-card.selected{
+    border-color: var(--chalk-yellow);
+    background: rgba(244,185,66,0.12);
+  }
+
+  .level-card .level-num{
+    font-family:'Space Mono', monospace;
+    font-size: 26px;
+    display:block;
+    margin-bottom: 4px;
+  }
+
+  .level-card .level-tag{
+    font-size: 10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    opacity:0.6;
+    display:block;
+    margin-top: 6px;
+  }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="aula">
+  <header>
+    <h1>🧮 Clase de Álgebra con el Profesor Max</h1>
+    <p id="headerSubtitle">4to y 5to grado de primaria</p>
+  </header>
+
+  <!-- Pantalla de nombre (primera vez) -->
+  <div class="menu-screen" id="nameScreen">
+    <div class="name-card">
+      <div class="story-text" style="margin-bottom:16px;">¡Hola! Soy Max 👋 ¿Cómo te llamas?</div>
+      <div class="text-fallback" style="justify-content:center;">
+        <input type="text" id="nameInput" placeholder="Escribe tu nombre" style="width:200px;">
+        <button class="btn btn-next" id="nameContinueBtn">Continuar ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Curso de Álgebra: elegir tema (Ecuaciones / Inecuaciones) -->
+  <div class="menu-screen hidden" id="courseScreen">
+    <div class="story-text" style="margin-bottom:16px;">📘 Curso de Álgebra — elige un tema, <span id="courseGreeting"></span></div>
+    <div class="mode-grid" id="topicGrid"></div>
+  </div>
+
+  <!-- Menú de modos dentro del tema elegido -->
+  <div class="menu-screen hidden" id="menuScreen">
+    <button class="btn btn-ghost back-btn" id="backToCourseBtn">← Elegir otro tema</button>
+    <div class="mode-grid" id="modeGrid"></div>
+  </div>
+
+  <!-- Selector de nivel (aparece tras elegir un modo) -->
+  <div class="menu-screen hidden" id="levelScreen">
+    <button class="btn btn-ghost back-btn" id="backToModesBtn">← Elegir otro modo</button>
+    <div class="story-text" id="levelScreenTitle" style="margin-bottom:16px;"></div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="controls-row" style="margin-top:18px;">
+      <button class="btn btn-next" id="startWithLevelBtn">Comenzar ➜</button>
+    </div>
+  </div>
+
+  <!-- Área de la clase (aparece tras elegir un modo) -->
+  <div class="app-area hidden" id="appArea">
+    <button class="btn btn-ghost back-btn" id="backToMenuBtn">← Volver al menú</button>
+
+    <div class="layout">
+    <!-- Panel de Max -->
+    <div class="max-panel">
+      <div class="max-frame" id="maxFrame">
+        <img id="maxAvatarImg" src="max_avatar.png" alt="Max" class="max-avatar-img">
+        <video id="maxVideo" class="hidden" autoplay playsinline></video>
+      </div>
+      <button class="btn btn-ghost" id="connectCameraBtn" style="font-size:11px; width:100%;">
+        🎥 Conectar cámara de VSeeFace (solo en la compu del profesor)
+      </button>
+      <select class="cam-select hidden" id="camSelect">
+        <option value="">Elegir cámara de video...</option>
+      </select>
+
+      <div class="speech-bubble" id="maxSpeech">
+        ¡Hola! Soy Max. Cuando estés listo, resuelve el ejercicio de la pizarra 😊
+      </div>
+
+      <!-- Chat libre con Max: conversación con memoria real -->
+      <div class="chat-panel">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="text-fallback" style="margin-top:0;">
+          <input type="text" id="chatInput" placeholder="Pregúntale algo a Max...">
+          <button class="btn btn-ghost" id="chatSendBtn">➜</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pizarra -->
+    <div class="board">
+      <div class="problem-card">
+        <div class="problem-eyebrow">Ejercicio <span id="probNum">1</span> · Nivel <span id="levelNum">1</span></div>
+
+        <!-- Historia narrada del problema (se genera con IA antes de mostrar la ecuación) -->
+        <div id="storyPanel" class="story-panel">
+
+          <!-- Sub-paso 1: leer la historia -->
+          <div id="storySubRead">
+            <div class="story-text" id="storyText">Max está pensando en un problema...</div>
+            <div class="controls-row">
+              <button class="btn btn-next" id="storyContinueBtn">Ya entendí, sigamos ➜</button>
+              <button class="btn btn-ghost" id="helpReadBtn">🤔 No entiendo, ayúdame</button>
+            </div>
+            <div class="controls-row" style="margin-top:8px;">
+              <button class="btn btn-ghost" id="skipToQuickBtn">⚡ Ya sé plantear ecuaciones, ir directo</button>
+            </div>
+          </div>
+
+          <!-- Atajo: escribir o elegir la ecuación directamente, sin el paso a paso -->
+          <div id="storySubQuick" class="hidden">
+            <div class="step-label">Escribe la ecuación o inecuación que representa esta historia (usa &lt;= y &gt;= si hace falta):</div>
+            <div class="text-fallback" style="justify-content:center;">
+              <input type="text" id="quickEqInput" placeholder="ej: x + 9 = 14  ó  x + 9 >= 14" style="width:220px;">
+              <button class="btn btn-next" id="quickEqCheckBtn">Comprobar</button>
+            </div>
+            <div class="step-label" style="margin-top:16px;">...o elige la correcta:</div>
+            <div class="tiles" id="quickEqOptions"></div>
+            <div class="controls-row" style="margin-top:12px;">
+              <button class="btn btn-ghost" id="quickBackBtn">‹ Prefiero armarla paso a paso</button>
+            </div>
+          </div>
+
+          <!-- Sub-paso 2: identificar qué representa la incógnita -->
+          <div id="storySubIdentify" class="hidden">
+            <div class="step-label">Antes de armar la ecuación... ¿qué es lo que <u>no conocemos</u> en esta historia?</div>
+            <div class="tiles" id="identifyOptions"></div>
+            <div class="controls-row">
+              <button class="btn btn-ghost" id="helpIdentifyBtn">🤔 Ayúdame a pensarlo</button>
+            </div>
+          </div>
+
+          <!-- Sub-paso 3: modelo de barras + construir la ecuación arrastrando piezas -->
+          <div id="storySubBuild" class="hidden">
+            <div class="step-label">Así se ve el problema en un modelo de barras:</div>
+            <div class="bar-model" id="barModel"></div>
+
+            <div class="step-label" style="margin-top:18px;">Arrastra las piezas para armar la ecuación:</div>
+            <div class="eq-slots" id="eqSlots"></div>
+            <div class="tile-tray" id="tileTray"></div>
+
+            <div class="controls-row" style="margin-top:14px;">
+              <button class="btn btn-next" id="checkEquationBtn">Comprobar ecuación</button>
+              <button class="btn btn-ghost" id="helpBuildBtn">🤔 Ayúdame</button>
+            </div>
+          </div>
+
+          <div class="hint-bubble hidden" id="hintBubble"></div>
+        </div>
+
+        <!-- Historial del desarrollo: cada línea es una transformación de la ecuación -->
+        <div class="equation-history hidden" id="equationHistory"></div>
+
+        <!-- Paso: elegir qué operación aplicar en este momento del desarrollo -->
+        <div id="stepOperation" class="hidden">
+          <div class="step-label" id="opQuestionLabel">¿Qué debemos hacer en <u>ambos lados</u> de la igualdad?</div>
+          <div class="tiles" id="operationTiles"></div>
+        </div>
+
+        <!-- Paso: resolver la operación aritmética que resulta (16 - 4 = ?) -->
+        <div id="stepAnswer" class="hidden">
+          <div class="step-label" id="answerLabel">Resuelve esta operación:</div>
+          <div class="tiles" id="tiles"></div>
+
+          <div class="controls-row">
+            <button class="btn btn-mic" id="micBtn">🎤 Responder hablando</button>
+          </div>
+
+          <div class="text-fallback">
+            <input type="text" id="textAnswer" placeholder="o escribe">
+            <button class="btn btn-ghost" id="sendTextBtn">Enviar</button>
+          </div>
+        </div>
+
+        <div class="controls-row" style="margin-top:14px;">
+          <button class="btn btn-next hidden" id="nextBtn">Siguiente ejercicio ➜</button>
+        </div>
+      </div>
+
+      <div class="progress" id="progressDots"></div>
+    </div>
+  </div>
+
+  <div class="setup-note">
+    Prototipo de interfaz · ejercicios generados dinámicamente con dificultad progresiva (4 niveles) ·
+    el video usa la cámara virtual de VSeeFace · la voz de Max y la evaluación de respuestas
+    con IA se conectan en el siguiente paso (API de Claude + Text-to-Speech vía CABLE Input)
+  </div>
+  </div><!-- /app-area -->
+</div><!-- /aula -->
+
+<script>
+// ---------------------------------------------------------------
+// 1. CÁMARA DE VSEEFACE (opcional, solo "modo profesor")
+//    Por defecto se muestra la imagen estática de Max, para no pedirle
+//    permiso de cámara a los niños que abren el link desde su celular.
+//    El profesor puede activar la cámara en vivo de VSeeFace con el botón.
+// ---------------------------------------------------------------
+const camSelect = document.getElementById('camSelect');
+const maxVideo = document.getElementById('maxVideo');
+const maxAvatarImg = document.getElementById('maxAvatarImg');
+const connectCameraBtn = document.getElementById('connectCameraBtn');
+
+connectCameraBtn.addEventListener('click', () => {
+  camSelect.classList.remove('hidden');
+  connectCameraBtn.classList.add('hidden');
+  listCameras();
+});
+
+async function listCameras(){
+  try{
+    // Pedimos permiso de cámara una vez para que el navegador muestre los nombres reales de los dispositivos
+    const tempStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    tempStream.getTracks().forEach(t => t.stop());
+
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cams = devices.filter(d => d.kind === 'videoinput');
+    camSelect.innerHTML = '<option value="">Elegir cámara de video...</option>';
+    cams.forEach(cam => {
+      const opt = document.createElement('option');
+      opt.value = cam.deviceId;
+      opt.textContent = cam.label || 'Cámara sin nombre';
+      // Autoseleccionar si detecta el nombre de VSeeFace
+      if(/vseeface/i.test(cam.label)) opt.selected = true;
+      camSelect.appendChild(opt);
+    });
+    if(camSelect.value) startCamera(camSelect.value);
+  }catch(err){
+    console.error('No se pudo acceder a la cámara:', err);
+  }
+}
+
+async function startCamera(deviceId){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { deviceId: deviceId ? { exact: deviceId } : undefined }
+    });
+    maxVideo.srcObject = stream;
+    maxVideo.classList.remove('hidden');
+    maxAvatarImg.classList.add('hidden');
+  }catch(err){
+    console.error('No se pudo abrir esa cámara:', err);
+  }
+}
+
+camSelect.addEventListener('change', () => {
+  if(camSelect.value) startCamera(camSelect.value);
+});
+
+// ---------------------------------------------------------------
+// 1.5. MENÚ DE MODOS
+//    Arquitectura pensada para crecer: cada modo nuevo (ej. inecuaciones)
+//    solo requiere agregar una entrada aquí. "enabled: false" lo muestra
+//    como "próximamente" sin necesidad de tenerlo ya construido.
+// ---------------------------------------------------------------
+const TOPICS = [
+  { id: 'equations', icon: '🧮', title: 'Ecuaciones', desc: 'Encuentra el valor exacto de la incógnita (x).' },
+  { id: 'inequalities', icon: '📐', title: 'Inecuaciones', desc: 'Encuentra el rango de valores posibles de la incógnita.' }
+];
+
+const MODES = [
+  {
+    id: 'equations',
+    topic: 'equations',
+    icon: '🧮',
+    title: 'Resolver Ecuaciones',
+    desc: 'Practica despejando la incógnita paso a paso, ecuación directa.',
+    subtitle: 'Ecuaciones · Resolver Ecuaciones',
+    enabled: true
+  },
+  {
+    id: 'problems',
+    topic: 'equations',
+    icon: '📖',
+    title: 'Resolver Problemas',
+    desc: 'Lee una historia, plantea la ecuación con ayuda de Max y resuélvela.',
+    subtitle: 'Ecuaciones · Resolver Problemas',
+    enabled: true
+  },
+  {
+    id: 'inequalities',
+    topic: 'inequalities',
+    icon: '📐',
+    title: 'Resolver Inecuaciones',
+    desc: 'Practica despejando la incógnita paso a paso, en una desigualdad.',
+    subtitle: 'Inecuaciones · Resolver Inecuaciones',
+    enabled: true
+  },
+  {
+    id: 'problems_ineq',
+    topic: 'inequalities',
+    icon: '📖',
+    title: 'Resolver Problemas',
+    desc: 'Lee una historia, plantea la inecuación con ayuda de Max y resuélvela.',
+    subtitle: 'Inecuaciones · Resolver Problemas',
+    enabled: true
+  }
+];
+
+let currentMode = null;
+let currentTopic = null;
+let studentName = '';
+let pendingMode = null;
+let pendingLevel = 1;
+
+const courseScreen = document.getElementById('courseScreen');
+const courseGreeting = document.getElementById('courseGreeting');
+const topicGrid = document.getElementById('topicGrid');
+const nameScreen = document.getElementById('nameScreen');
+const nameInput = document.getElementById('nameInput');
+const nameContinueBtn = document.getElementById('nameContinueBtn');
+const menuScreen = document.getElementById('menuScreen');
+const backToCourseBtn = document.getElementById('backToCourseBtn');
+const levelScreen = document.getElementById('levelScreen');
+const levelScreenTitle = document.getElementById('levelScreenTitle');
+const levelGrid = document.getElementById('levelGrid');
+const startWithLevelBtn = document.getElementById('startWithLevelBtn');
+const backToModesBtn = document.getElementById('backToModesBtn');
+const appArea = document.getElementById('appArea');
+const modeGrid = document.getElementById('modeGrid');
+const headerSubtitle = document.getElementById('headerSubtitle');
+const backToMenuBtn = document.getElementById('backToMenuBtn');
+
+const LEVEL_LABELS = {
+  1: 'Sumas',
+  2: 'Restas',
+  3: 'Multiplicación',
+  4: 'Dos pasos',
+  5: 'Términos semejantes',
+  6: 'Con división',
+  7: 'x en ambos lados'
+};
+
+// ---------------------------------------------------------------
+// Pantalla de nombre: se guarda para personalizar a Max y para
+// recordar en qué nivel se quedó cada niño (vía el servidor)
+// ---------------------------------------------------------------
+nameContinueBtn.addEventListener('click', () => {
+  const name = nameInput.value.trim();
+  if(!name) return;
+  studentName = name;
+  MAX_PERSONA = buildPersona(studentName);
+  courseGreeting.textContent = studentName;
+  nameScreen.classList.add('hidden');
+  courseScreen.classList.remove('hidden');
+});
+
+nameInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') nameContinueBtn.click();
+});
+
+// ---------------------------------------------------------------
+// Curso de Álgebra: elegir tema (Ecuaciones / Inecuaciones)
+// ---------------------------------------------------------------
+function renderTopicMenu(){
+  topicGrid.innerHTML = '';
+  TOPICS.forEach(topic => {
+    const card = document.createElement('div');
+    card.className = 'mode-card';
+    card.innerHTML = `
+      <div class="mode-icon">${topic.icon}</div>
+      <h3>${topic.title}</h3>
+      <p>${topic.desc}</p>
+    `;
+    card.addEventListener('click', () => openTopic(topic.id));
+    topicGrid.appendChild(card);
+  });
+}
+
+function openTopic(topicId){
+  currentTopic = topicId;
+  courseScreen.classList.add('hidden');
+  menuScreen.classList.remove('hidden');
+  renderModeMenu();
+}
+
+backToCourseBtn.addEventListener('click', () => {
+  menuScreen.classList.add('hidden');
+  courseScreen.classList.remove('hidden');
+});
+
+function renderModeMenu(){
+  modeGrid.innerHTML = '';
+  MODES.filter(mode => mode.topic === currentTopic).forEach(mode => {
+    const card = document.createElement('div');
+    card.className = 'mode-card' + (mode.enabled ? '' : ' disabled');
+    card.innerHTML = `
+      <div class="mode-icon">${mode.icon}</div>
+      <h3>${mode.title}</h3>
+      <p>${mode.desc}</p>
+      ${mode.enabled ? '' : '<div class="mode-badge">Próximamente</div>'}
+    `;
+    if(mode.enabled){
+      card.addEventListener('click', () => openLevelScreen(mode.id));
+    }
+    modeGrid.appendChild(card);
+  });
+}
+
+// ---------------------------------------------------------------
+// Selector de nivel: recupera el último nivel guardado para este
+// alumno y modo, pero permite elegir cualquier otro manualmente
+// ---------------------------------------------------------------
+async function openLevelScreen(modeId){
+  const mode = MODES.find(m => m.id === modeId);
+  if(!mode || !mode.enabled) return;
+
+  pendingMode = modeId;
+  levelScreenTitle.textContent = `${mode.icon} ${mode.title} — ¿en qué nivel empezamos, ${studentName}?`;
+
+  let savedLevel = 1;
+  try{
+    const res = await fetch(`/api/student?name=${encodeURIComponent(studentName)}`);
+    const data = await res.json();
+    savedLevel = data[modeId] || 1;
+  }catch(err){
+    console.error('No se pudo leer el progreso guardado:', err);
+  }
+
+  pendingLevel = savedLevel;
+  renderLevelGrid(savedLevel);
+
+  menuScreen.classList.add('hidden');
+  levelScreen.classList.remove('hidden');
+}
+
+function renderLevelGrid(savedLevel){
+  levelGrid.innerHTML = '';
+  const maxLevel = MODE_MAX_LEVEL[pendingMode] || 4;
+  for(let lvl = 1; lvl <= maxLevel; lvl++){
+    const card = document.createElement('div');
+    card.className = 'level-card' + (lvl === pendingLevel ? ' selected' : '');
+    card.innerHTML = `
+      <span class="level-num">${lvl}</span>
+      ${LEVEL_LABELS[lvl]}
+      ${lvl === savedLevel ? '<span class="level-tag">Aquí te quedaste</span>' : ''}
+    `;
+    card.addEventListener('click', () => {
+      pendingLevel = lvl;
+      document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+    levelGrid.appendChild(card);
+  }
+}
+
+backToModesBtn.addEventListener('click', () => {
+  levelScreen.classList.add('hidden');
+  menuScreen.classList.remove('hidden');
+});
+
+startWithLevelBtn.addEventListener('click', () => {
+  const mode = MODES.find(m => m.id === pendingMode);
+  currentMode = pendingMode;
+  level = pendingLevel;
+  headerSubtitle.textContent = `${mode.subtitle} · ${studentName}`;
+
+  levelScreen.classList.add('hidden');
+  appArea.classList.remove('hidden');
+
+  current = 0;
+  correctInLevel = 0;
+  chatHistory = [];
+  chatMessagesEl.innerHTML = '';
+
+  speakAsMax(`¡Vamos, ${studentName}! Empecemos en el nivel ${level}.`);
+  renderProblem();
+});
+
+backToMenuBtn.addEventListener('click', () => {
+  currentMode = null;
+  appArea.classList.add('hidden');
+  menuScreen.classList.remove('hidden');
+  speechSynthesis.cancel();
+});
+
+// Guarda en el servidor el nivel actual del alumno para este modo
+async function saveProgress(){
+  if(!studentName || !currentMode) return;
+  try{
+    await fetch('/api/student', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: studentName, mode: currentMode, level })
+    });
+  }catch(err){
+    console.error('No se pudo guardar el progreso:', err);
+  }
+}
+
+renderTopicMenu();
+
+
+// ---------------------------------------------------------------
+// 2. GENERADOR DINÁMICO DE EJERCICIOS DE ÁLGEBRA
+//    Dificultad progresiva y desarrollo mostrado paso a paso.
+//    En producción, la selección de nivel y el feedback pedagógico
+//    los decidiría la API de Claude.
+// ---------------------------------------------------------------
+let current = 0;
+let level = 1;
+let correctInLevel = 0;
+let problem = null;
+let steps = [];
+let stepIndex = 0;
+let currentInitialEq = '';
+
+const CORRECT_TO_LEVEL_UP = 3;
+const MODE_MAX_LEVEL = { equations: 7, problems: 4, inequalities: 7, problems_ineq: 4 };
+
+function isInequalityMode(modeId){
+  return modeId === 'inequalities' || modeId === 'problems_ineq';
+}
+
+const INEQ_SYMBOLS = ['<', '>', '≤', '≥'];
+function randomIneqSymbol(){
+  return INEQ_SYMBOLS[randInt(0, INEQ_SYMBOLS.length - 1)];
+}
+function flipSymbol(sym){
+  return { '<': '>', '>': '<', '≤': '≥', '≥': '≤', '=': '=' }[sym];
+}
+function symbolPhrase(sym){
+  return { '=': 'es igual a', '>': 'es mayor que', '<': 'es menor que', '≥': 'es mayor o igual que', '≤': 'es menor o igual que' }[sym];
+}
+
+function randInt(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Evita mostrar "1x": si el coeficiente es 1, se muestra solo "x"
+function coefTerm(n){
+  return n === 1 ? 'x' : `${n}x`;
+}
+
+// Nivel 1: x + a = b        | Nivel 2: x - a = b         | Nivel 3: a·x = b
+// Nivel 4: a·x + b = c      | Nivel 5: a·x - b·x + c = d (términos semejantes)
+// Nivel 6: a·x/b + c = d    | Nivel 7: a·x + b = c·x + d (incógnita en ambos lados)
+function generateProblem(lvl, isInequality){
+  let p;
+  if(lvl === 1){
+    const x = randInt(1, 10);
+    const a = randInt(1, 9);
+    p = { type: 'add', a, b: x + a, x };
+  } else if(lvl === 2){
+    const x = randInt(5, 15);
+    const a = randInt(1, 9);
+    p = { type: 'sub', a, b: x - a, x };
+  } else if(lvl === 3){
+    const x = randInt(2, 9);
+    const a = randInt(2, 6);
+    p = { type: 'mul', a, b: a * x, x };
+  } else if(lvl === 4){
+    const x = randInt(2, 8);
+    const a = randInt(2, 5);
+    const b = randInt(1, 10);
+    p = { type: 'twostep', a, b, c: a * x + b, x };
+  } else if(lvl === 5){
+    const net = randInt(1, 5);
+    const b = randInt(1, 4);
+    const a = net + b;
+    const x = randInt(2, 9);
+    const c = randInt(1, 9);
+    p = { type: 'liketerms', a, b, c, d: net * x + c, x, net };
+  } else if(lvl === 6){
+    const b = randInt(2, 3);
+    const k = randInt(2, 4);
+    const a = b * k;
+    const x = randInt(2, 6);
+    const c = randInt(1, 9);
+    const q = k * x;
+    p = { type: 'divstep', a, b, c, d: q + c, x, q };
+  } else {
+    // Nivel 7: incógnita en ambos lados
+    const c = randInt(1, 4);
+    const net = randInt(1, 5);
+    const a = c + net;
+    const x = randInt(2, 9);
+    const b = randInt(1, 9);
+    p = { type: 'bothsides', a, b, c, d: net * x + b, x, net };
+  }
+  p.symbol = isInequality ? randomIneqSymbol() : '=';
+  return p;
+}
+
+function initialEquation(p){
+  const eq = p.symbol || '=';
+  if(p.type === 'add') return `x + ${p.a} ${eq} ${p.b}`;
+  if(p.type === 'sub') return `x - ${p.a} ${eq} ${p.b}`;
+  if(p.type === 'mul') return `${coefTerm(p.a)} ${eq} ${p.b}`;
+  if(p.type === 'twostep') return `${coefTerm(p.a)} + ${p.b} ${eq} ${p.c}`;
+  if(p.type === 'liketerms') return `${p.a}x - ${p.b}x + ${p.c} ${eq} ${p.d}`;
+  if(p.type === 'divstep') return `${p.a}x/${p.b} + ${p.c} ${eq} ${p.d}`;
+  return `${coefTerm(p.a)} + ${p.b} ${eq} ${coefTerm(p.c)} + ${p.d}`; // bothsides
+}
+
+// Construye la lista de pasos del desarrollo. Cada paso tiene:
+// - opLabel/distractors: la operación que hay que reconocer (omitir si skipOpChoice)
+// - skipOpChoice: true si el paso es una simplificación (no una operación en ambos lados)
+// - equationDuring: cómo se ve la ecuación con la operación ya escrita, sin resolver
+// - arithmetic: el cálculo concreto a resolver (ej. "16 - 4")
+// - target: el resultado correcto de ese cálculo
+// - equationAfter: cómo queda la ecuación tras resolver ese cálculo
+function buildSteps(p){
+  const eq = p.symbol || '=';
+
+  if(p.type === 'add'){
+    return [{
+      opLabel: `Restar ${p.a}`,
+      distractors: [`Sumar ${p.a}`, `Multiplicar por ${p.a}`, `Dividir entre ${p.a}`],
+      arithmetic: `${p.b} - ${p.a}`,
+      target: p.x,
+      equationDuring: `x ${eq} ${p.b} - ${p.a}`,
+      equationAfter: `x ${eq} ${p.x}`
+    }];
+  }
+  if(p.type === 'sub'){
+    return [{
+      opLabel: `Sumar ${p.a}`,
+      distractors: [`Restar ${p.a}`, `Multiplicar por ${p.a}`, `Dividir entre ${p.a}`],
+      arithmetic: `${p.b} + ${p.a}`,
+      target: p.x,
+      equationDuring: `x ${eq} ${p.b} + ${p.a}`,
+      equationAfter: `x ${eq} ${p.x}`
+    }];
+  }
+  if(p.type === 'mul'){
+    return [{
+      opLabel: `Dividir entre ${p.a}`,
+      distractors: [`Multiplicar por ${p.a}`, `Restar ${p.a}`, `Sumar ${p.a}`],
+      arithmetic: `${p.b} / ${p.a}`,
+      target: p.x,
+      equationDuring: `x ${eq} ${p.b} / ${p.a}`,
+      equationAfter: `x ${eq} ${p.x}`
+    }];
+  }
+  if(p.type === 'twostep'){
+    const afterSub = p.c - p.b;
+    return [
+      {
+        opLabel: `Restar ${p.b}`,
+        distractors: [`Sumar ${p.b}`, `Multiplicar por ${p.b}`, `Dividir entre ${p.b}`],
+        arithmetic: `${p.c} - ${p.b}`,
+        target: afterSub,
+        equationDuring: `${coefTerm(p.a)} ${eq} ${p.c} - ${p.b}`,
+        equationAfter: `${coefTerm(p.a)} ${eq} ${afterSub}`
+      },
+      {
+        opLabel: `Dividir entre ${p.a}`,
+        distractors: [`Multiplicar por ${p.a}`, `Restar ${p.a}`, `Sumar ${p.a}`],
+        arithmetic: `${afterSub} / ${p.a}`,
+        target: p.x,
+        equationDuring: `x ${eq} ${afterSub} / ${p.a}`,
+        equationAfter: `x ${eq} ${p.x}`
+      }
+    ];
+  }
+  if(p.type === 'liketerms'){
+    // ej: 2x - x + 8 = 12  →  combinar términos semejantes primero
+    const afterSub = p.d - p.c;
+    return [
+      {
+        skipOpChoice: true, // no es "una operación en ambos lados", es simplificar un lado
+        arithmetic: `${p.a}x - ${p.b}x`,
+        target: p.net,
+        equationDuring: initialEquation(p),
+        equationAfter: `${coefTerm(p.net)} + ${p.c} ${eq} ${p.d}`
+      },
+      {
+        opLabel: `Restar ${p.c}`,
+        distractors: [`Sumar ${p.c}`, `Multiplicar por ${p.c}`, `Dividir entre ${p.c}`],
+        arithmetic: `${p.d} - ${p.c}`,
+        target: afterSub,
+        equationDuring: `${coefTerm(p.net)} ${eq} ${p.d} - ${p.c}`,
+        equationAfter: `${coefTerm(p.net)} ${eq} ${afterSub}`
+      },
+      {
+        opLabel: `Dividir entre ${p.net}`,
+        distractors: [`Multiplicar por ${p.net}`, `Restar ${p.net}`, `Sumar ${p.net}`],
+        arithmetic: `${afterSub} / ${p.net}`,
+        target: p.x,
+        equationDuring: `x ${eq} ${afterSub} / ${p.net}`,
+        equationAfter: `x ${eq} ${p.x}`
+      }
+    ];
+  }
+  if(p.type === 'divstep'){
+    // ej: 4x/2 + 8 = 10
+    const afterSub = p.d - p.c; // = q
+    const afterMul = afterSub * p.b; // = a*x
+    return [
+      {
+        opLabel: `Restar ${p.c}`,
+        distractors: [`Sumar ${p.c}`, `Multiplicar por ${p.c}`, `Dividir entre ${p.c}`],
+        arithmetic: `${p.d} - ${p.c}`,
+        target: afterSub,
+        equationDuring: `${p.a}x/${p.b} ${eq} ${p.d} - ${p.c}`,
+        equationAfter: `${p.a}x/${p.b} ${eq} ${afterSub}`
+      },
+      {
+        opLabel: `Multiplicar por ${p.b}`,
+        distractors: [`Dividir entre ${p.b}`, `Restar ${p.b}`, `Sumar ${p.b}`],
+        arithmetic: `${afterSub} * ${p.b}`,
+        target: afterMul,
+        equationDuring: `${p.a}x ${eq} ${afterSub} * ${p.b}`,
+        equationAfter: `${p.a}x ${eq} ${afterMul}`
+      },
+      {
+        opLabel: `Dividir entre ${p.a}`,
+        distractors: [`Multiplicar por ${p.a}`, `Restar ${p.a}`, `Sumar ${p.a}`],
+        arithmetic: `${afterMul} / ${p.a}`,
+        target: p.x,
+        equationDuring: `x ${eq} ${afterMul} / ${p.a}`,
+        equationAfter: `x ${eq} ${p.x}`
+      }
+    ];
+  }
+  // bothsides: a·x + b = c·x + d  (incógnita en ambos lados)
+  const afterSub = p.d - p.b;
+  return [
+    {
+      opLabel: `Restar ${coefTerm(p.c)}`,
+      distractors: [`Sumar ${coefTerm(p.c)}`, `Restar ${coefTerm(p.a)}`, `Sumar ${p.b}`],
+      arithmetic: `${p.a}x - ${p.c}x`,
+      target: p.net,
+      equationDuring: `${p.a}x - ${p.c}x + ${p.b} ${eq} ${p.d}`,
+      equationAfter: `${coefTerm(p.net)} + ${p.b} ${eq} ${p.d}`
+    },
+    {
+      opLabel: `Restar ${p.b}`,
+      distractors: [`Sumar ${p.b}`, `Multiplicar por ${p.b}`, `Dividir entre ${p.b}`],
+      arithmetic: `${p.d} - ${p.b}`,
+      target: afterSub,
+      equationDuring: `${coefTerm(p.net)} ${eq} ${p.d} - ${p.b}`,
+      equationAfter: `${coefTerm(p.net)} ${eq} ${afterSub}`
+    },
+    {
+      opLabel: `Dividir entre ${p.net}`,
+      distractors: [`Multiplicar por ${p.net}`, `Restar ${p.net}`, `Sumar ${p.net}`],
+      arithmetic: `${afterSub} / ${p.net}`,
+      target: p.x,
+      equationDuring: `x ${eq} ${afterSub} / ${p.net}`,
+      equationAfter: `x ${eq} ${p.x}`
+    }
+  ];
+}
+
+const equationHistoryEl = document.getElementById('equationHistory');
+const tilesEl = document.getElementById('tiles');
+const operationTilesEl = document.getElementById('operationTiles');
+const stepOperation = document.getElementById('stepOperation');
+const stepAnswer = document.getElementById('stepAnswer');
+const opQuestionLabel = document.getElementById('opQuestionLabel');
+const answerLabel = document.getElementById('answerLabel');
+const probNum = document.getElementById('probNum');
+const levelNum = document.getElementById('levelNum');
+const nextBtn = document.getElementById('nextBtn');
+const maxSpeech = document.getElementById('maxSpeech');
+const progressDots = document.getElementById('progressDots');
+
+function buildProgress(){
+  progressDots.innerHTML = '';
+  for(let i = 0; i < CORRECT_TO_LEVEL_UP; i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < correctInLevel ? ' done' : '');
+    progressDots.appendChild(d);
+  }
+}
+
+function addHistoryLine(text, isActive){
+  // marca la línea anterior como "resuelta" (ya no resaltada)
+  equationHistoryEl.querySelectorAll('.eq-line.active').forEach(el => el.classList.remove('active'));
+  const line = document.createElement('div');
+  line.className = 'eq-line' + (isActive ? ' active' : '');
+  line.textContent = text;
+  equationHistoryEl.appendChild(line);
+}
+
+const storyPanel = document.getElementById('storyPanel');
+const storyText = document.getElementById('storyText');
+const storySubRead = document.getElementById('storySubRead');
+const storySubIdentify = document.getElementById('storySubIdentify');
+const storySubBuild = document.getElementById('storySubBuild');
+const storyContinueBtn = document.getElementById('storyContinueBtn');
+const helpReadBtn = document.getElementById('helpReadBtn');
+const identifyOptionsEl = document.getElementById('identifyOptions');
+const helpIdentifyBtn = document.getElementById('helpIdentifyBtn');
+const barModelEl = document.getElementById('barModel');
+const eqSlotsEl = document.getElementById('eqSlots');
+const tileTrayEl = document.getElementById('tileTray');
+const checkEquationBtn = document.getElementById('checkEquationBtn');
+const helpBuildBtn = document.getElementById('helpBuildBtn');
+const hintBubble = document.getElementById('hintBubble');
+const skipToQuickBtn = document.getElementById('skipToQuickBtn');
+const storySubQuick = document.getElementById('storySubQuick');
+const quickEqInput = document.getElementById('quickEqInput');
+const quickEqCheckBtn = document.getElementById('quickEqCheckBtn');
+const quickEqOptionsEl = document.getElementById('quickEqOptions');
+const quickBackBtn = document.getElementById('quickBackBtn');
+
+function renderProblem(){
+  problem = generateProblem(level, isInequalityMode(currentMode));
+  steps = buildSteps(problem);
+  stepIndex = 0;
+  currentInitialEq = initialEquation(problem);
+
+  probNum.textContent = current + 1;
+  levelNum.textContent = level;
+  nextBtn.classList.add('hidden');
+
+  stepOperation.classList.add('hidden');
+  stepAnswer.classList.add('hidden');
+  equationHistoryEl.classList.add('hidden');
+  equationHistoryEl.innerHTML = '';
+
+  if(currentMode === 'problems' || currentMode === 'problems_ineq'){
+    storyPanel.classList.remove('hidden');
+    storySubRead.classList.remove('hidden');
+    storySubQuick.classList.add('hidden');
+    storySubIdentify.classList.add('hidden');
+    storySubBuild.classList.add('hidden');
+    hintBubble.classList.add('hidden');
+    showStory();
+  } else {
+    // Modo "Resolver Ecuaciones": vamos directo a la ecuación, sin historia
+    storyPanel.classList.add('hidden');
+    proceedToSolve();
+  }
+}
+
+// Le pide a la IA que "vista" con una historia los números que YA generamos
+// (así la matemática siempre es exacta; la IA solo aporta el contexto narrativo)
+async function showStory(){
+  storyText.textContent = 'Max está pensando en un problema...';
+  const prompt = buildStoryPrompt(problem);
+  const aiStory = await askMaxAI(prompt);
+  storyText.textContent = aiStory || fallbackStory(problem);
+}
+
+function storyDataDescription(p){
+  const rel = symbolPhrase(p.symbol || '=');
+  if(p.type === 'add') return `una cantidad desconocida (x) más ${p.a} ${rel} ${p.b}`;
+  if(p.type === 'sub') return `a una cantidad desconocida (x) se le resta ${p.a} y el resultado ${rel} ${p.b}`;
+  if(p.type === 'mul') return `${p.a} veces una cantidad desconocida (x) ${rel} ${p.b}`;
+  return `${p.a} veces una cantidad desconocida (x), más ${p.b}, ${rel} ${p.c}`;
+}
+
+function buildStoryPrompt(p){
+  const isIneq = (p.symbol || '=') !== '=';
+  const extra = isIneq
+    ? ' Este problema es una DESIGUALDAD, no una igualdad exacta: la historia debe reflejar una condición como "como mínimo", "como máximo", "más de", "menos de", según corresponda, en vez de un resultado exacto.'
+    : '';
+  return `${MAX_PERSONA} Vas a plantear un problema de álgebra como una historia corta (2-4 frases), con personajes y contexto cotidiano (edades, dinero, objetos, etc.), apropiada para un niño de primaria, en español. Los números y la relación matemática YA están decididos, tú solo debes "vestirlos" con una historia, SIN cambiar los números ni mostrar la ecuación.${extra} Datos que debes usar exactamente: ${storyDataDescription(p)}. Termina con una pregunta directa sobre la incógnita (por ejemplo, si x representa la edad de alguien, pregunta "¿cuántos años tiene...?").`;
+}
+
+// Historias de respaldo por si la IA no responde (para que la clase nunca se detenga)
+function fallbackStory(p){
+  if((p.symbol || '=') === '='){
+    if(p.type === 'add') return `Ana tenía algunos caramelos. Le regalaron ${p.a} más y ahora tiene ${p.b} en total. ¿Cuántos caramelos tenía Ana al principio?`;
+    if(p.type === 'sub') return `Pedro tenía cierta cantidad de canicas. Perdió ${p.a} y le quedaron ${p.b}. ¿Cuántas canicas tenía Pedro al principio?`;
+    if(p.type === 'mul') return `Hay ${p.a} cajas con la misma cantidad de manzanas cada una. En total hay ${p.b} manzanas. ¿Cuántas manzanas hay en cada caja?`;
+    return `Un jardín tiene ${p.a} filas de flores con la misma cantidad de flores cada una, más ${p.b} flores sueltas aparte. En total hay ${p.c} flores en todo el jardín. ¿Cuántas flores hay en cada fila?`;
+  }
+  // Fallback genérico para inecuaciones (menos narrativo, pero correcto)
+  const rel = symbolPhrase(p.symbol);
+  return `Un número desconocido cumple lo siguiente: ${storyDataDescription(p)}. ¿Qué valores puede tener ese número?`;
+}
+
+// Muestra una pista de la IA en su propia burbuja, sin resolver el paso por el niño
+async function showHint(prompt, fallback){
+  hintBubble.classList.remove('hidden');
+  hintBubble.textContent = 'Max está pensando...';
+  const aiText = await askMaxAI(prompt);
+  const text = aiText || fallback;
+  hintBubble.textContent = '💡 ' + text;
+  speakAsMax(text);
+}
+
+helpReadBtn.addEventListener('click', () => {
+  showHint(
+    `${MAX_PERSONA} El estudiante no entendió bien esta historia: "${storyText.textContent}". Ayúdalo con una pregunta guía breve (1-2 frases) que lo lleve a fijarse en la parte más importante del problema, sin resolvérselo ni revelarle la ecuación.`,
+    '¿Qué números aparecen en la historia? Fíjate cuál de ellos no te dicen directamente.'
+  );
+});
+
+storyContinueBtn.addEventListener('click', () => {
+  storySubRead.classList.add('hidden');
+  hintBubble.classList.add('hidden');
+  storySubIdentify.classList.remove('hidden');
+  renderIdentifyStep();
+});
+
+// ---------------------------------------------------------------
+// Atajo para niños que ya entienden: escribir o elegir la ecuación
+// directamente, sin pasar por identificar la incógnita ni el modelo de barras
+// ---------------------------------------------------------------
+function normalizeEq(str){
+  return str.toLowerCase().replace(/\s+/g, '').replace(/\*/g, '').replace(/<=/g, '≤').replace(/>=/g, '≥');
+}
+
+function acceptedEquationVariants(p){
+  const eq = p.symbol || '=';
+  const variants = [initialEquation(p)];
+  if(p.type === 'add') variants.push(`${p.a}+x${eq}${p.b}`);
+  if(p.type === 'twostep') variants.push(`${p.b}+${p.a}x${eq}${p.c}`);
+  if(p.type === 'mul') variants.push(`x*${p.a}${eq}${p.b}`, `x${p.a}${eq}${p.b}`);
+  return variants.map(normalizeEq);
+}
+
+function generateEquationOptions(p){
+  const eq = p.symbol || '=';
+  const correct = initialEquation(p);
+  let decoys = [];
+  if(p.type === 'add'){
+    decoys = [`x - ${p.a} ${eq} ${p.b}`, `x + ${p.b} ${eq} ${p.a}`, `x + ${p.a} ${eq} ${p.b + 1}`];
+  } else if(p.type === 'sub'){
+    decoys = [`x + ${p.a} ${eq} ${p.b}`, `x - ${p.b} ${eq} ${p.a}`, `x - ${p.a} ${eq} ${p.b + 1}`];
+  } else if(p.type === 'mul'){
+    decoys = [`x + ${p.a} ${eq} ${p.b}`, `${p.a}x ${eq} ${p.b + p.a}`, `${p.b}x ${eq} ${p.a}`];
+  } else {
+    decoys = [`${p.a}x - ${p.b} ${eq} ${p.c}`, `${p.a}x + ${p.b} ${eq} ${p.c + 1}`, `${p.b}x + ${p.a} ${eq} ${p.c}`];
+  }
+  // Para inecuaciones, una de las trampas es el símbolo invertido (mismos números)
+  if(eq !== '='){
+    decoys[0] = correct.replace(eq, flipSymbol(eq));
+  }
+  return [correct, ...decoys].sort(() => Math.random() - 0.5);
+}
+
+function renderQuickOptions(){
+  quickEqOptionsEl.innerHTML = '';
+  generateEquationOptions(problem).forEach(eqStr => {
+    const btn = document.createElement('button');
+    btn.className = 'tile';
+    btn.style.width = 'auto';
+    btn.style.padding = '10px 14px';
+    btn.textContent = eqStr;
+    btn.addEventListener('click', () => {
+      if(normalizeEq(eqStr) === normalizeEq(initialEquation(problem))){
+        onQuickEquationCorrect();
+      } else {
+        btn.classList.add('wrong-op');
+        maxRespond(
+          `${MAX_PERSONA} El estudiante eligió una ecuación incorrecta para esta historia: "${storyText.textContent}". Dale una pista breve (1-2 frases) sin revelar la ecuación correcta.`,
+          'Esa no es. Revisa bien los números y el orden de la historia.'
+        );
+        setTimeout(() => btn.classList.remove('wrong-op'), 900);
+      }
+    });
+    quickEqOptionsEl.appendChild(btn);
+  });
+}
+
+skipToQuickBtn.addEventListener('click', () => {
+  storySubRead.classList.add('hidden');
+  hintBubble.classList.add('hidden');
+  storySubQuick.classList.remove('hidden');
+  quickEqInput.value = '';
+  renderQuickOptions();
+});
+
+quickBackBtn.addEventListener('click', () => {
+  storySubQuick.classList.add('hidden');
+  storySubIdentify.classList.remove('hidden');
+  renderIdentifyStep();
+});
+
+quickEqCheckBtn.addEventListener('click', () => {
+  const typed = quickEqInput.value.trim();
+  if(!typed) return;
+  const accepted = acceptedEquationVariants(problem);
+  if(accepted.includes(normalizeEq(typed))){
+    onQuickEquationCorrect();
+  } else {
+    maxRespond(
+      `${MAX_PERSONA} El estudiante escribió la ecuación "${typed}" para esta historia: "${storyText.textContent}", pero no es correcta. Dale una pista breve (1-2 frases) sin revelar la ecuación correcta.`,
+      'Casi, revisa bien los números y el signo de la operación.'
+    );
+  }
+});
+
+quickEqInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') quickEqCheckBtn.click();
+});
+
+function onQuickEquationCorrect(){
+  maxRespond(
+    `${MAX_PERSONA} El estudiante planteó correctamente y por su cuenta la ecuación "${currentInitialEq}" a partir de la historia, sin necesitar el paso a paso guiado. Felicítalo con entusiasmo breve (1-2 frases) por su dominio del tema.`,
+    '¡Muy bien! Planteaste la ecuación correctamente tú solo. Ahora resolvámosla.'
+  );
+  setTimeout(proceedToSolve, 800);
+}
+
+// ---------------------------------------------------------------
+// Sub-paso: identificar qué representa la incógnita (sin números aún)
+// ---------------------------------------------------------------
+function identifyOptionsData(p){
+  const byType = {
+    add: {
+      correct: 'La cantidad que había al principio, antes de que le dieran más',
+      distractors: ['La cantidad que le dieron de más', 'El total que quedó al final']
+    },
+    sub: {
+      correct: 'La cantidad que había al principio, antes de perder o gastar parte',
+      distractors: ['La cantidad que se perdió o gastó', 'Lo que quedó al final']
+    },
+    mul: {
+      correct: 'La cantidad que hay en cada grupo o parte igual',
+      distractors: ['El número de grupos', 'El total de todo junto']
+    },
+    twostep: {
+      correct: 'La cantidad que hay en cada parte igual (antes de sumar lo suelto)',
+      distractors: ['La cantidad suelta que se suma aparte', 'El total final']
+    }
+  };
+  return byType[p.type];
+}
+
+function renderIdentifyStep(){
+  const data = identifyOptionsData(problem);
+  const opts = [data.correct, ...data.distractors].sort(() => Math.random() - 0.5);
+  identifyOptionsEl.innerHTML = '';
+  opts.forEach(label => {
+    const btn = document.createElement('button');
+    btn.className = 'tile';
+    btn.style.width = 'auto';
+    btn.style.height = 'auto';
+    btn.style.padding = '10px 14px';
+    btn.style.whiteSpace = 'normal';
+    btn.style.maxWidth = '220px';
+    btn.textContent = label;
+    btn.addEventListener('click', () => checkIdentify(label, data.correct, btn));
+    identifyOptionsEl.appendChild(btn);
+  });
+}
+
+function checkIdentify(chosen, correct, btnEl){
+  if(chosen === correct){
+    btnEl.classList.add('correct-op');
+    maxRespond(
+      `${MAX_PERSONA} El estudiante identificó correctamente qué representa la incógnita x en esta historia: "${storyText.textContent}". Felicítalo en 1-2 frases y dile que ahora van a ver el problema en un modelo de barras para armar la ecuación.`,
+      '¡Correcto! Ahora veamos el problema en un modelo de barras.'
+    );
+    setTimeout(() => {
+      storySubIdentify.classList.add('hidden');
+      hintBubble.classList.add('hidden');
+      storySubBuild.classList.remove('hidden');
+      renderBuildStep();
+    }, 700);
+  } else {
+    btnEl.classList.add('wrong-op');
+    maxRespond(
+      `${MAX_PERSONA} El estudiante está tratando de identificar qué representa la incógnita en esta historia: "${storyText.textContent}", pero eligió una opción incorrecta. Dale una pista breve (1-2 frases) sin decirle la respuesta, animándolo a releer la historia.`,
+      'Piensa de nuevo: ¿qué dato NO nos dicen directamente en la historia?'
+    );
+    setTimeout(() => btnEl.classList.remove('wrong-op'), 900);
+  }
+}
+
+helpIdentifyBtn.addEventListener('click', () => {
+  showHint(
+    `${MAX_PERSONA} El estudiante tiene dificultad para identificar qué representa la incógnita en esta historia: "${storyText.textContent}". Dale una pregunta guía breve (1-2 frases), sin revelar la respuesta.`,
+    'Relee la historia: ¿qué cantidad no te dicen directamente al principio?'
+  );
+});
+
+// ---------------------------------------------------------------
+// Sub-paso: modelo de barras + construir la ecuación arrastrando piezas
+// ---------------------------------------------------------------
+function renderBarModel(p){
+  let rows = [];
+  if(p.type === 'add'){
+    rows = [[{cls:'bar-unknown', label:'x'}, {cls:'bar-known', label:String(p.a)}]];
+  } else if(p.type === 'sub'){
+    rows = [
+      [{cls:'bar-unknown', label:'x (al principio)'}],
+      [{cls:'bar-known', label:`quedó: ${p.b}`}, {cls:'bar-known', label:`se fue: ${p.a}`}]
+    ];
+  } else if(p.type === 'mul'){
+    const segs = [];
+    for(let i = 0; i < p.a; i++) segs.push({cls:'bar-unknown', label:'x'});
+    rows = [segs];
+  } else {
+    const segs = [];
+    for(let i = 0; i < p.a; i++) segs.push({cls:'bar-unknown', label:'x'});
+    segs.push({cls:'bar-known', label:String(p.b)});
+    rows = [segs];
+  }
+
+  const totalText = p.type === 'sub' ? '' : `Total = ${p.type === 'twostep' ? p.c : p.b}`;
+
+  const rowsHTML = rows.map(segs => `
+    <div class="bar-row">
+      ${segs.map(s => `<div class="bar-segment ${s.cls}" style="flex:1;">${s.label}</div>`).join('')}
+    </div>
+  `).join('');
+
+  return rowsHTML + (totalText ? `<div class="bar-total-label">${totalText}</div>` : '');
+}
+
+// Tokens de la ecuación correcta, en el mismo formato que initialEquation()
+function equationTokens(p){
+  const eq = p.symbol || '=';
+  if(p.type === 'add') return ['x', '+', String(p.a), eq, String(p.b)];
+  if(p.type === 'sub') return ['x', '-', String(p.a), eq, String(p.b)];
+  if(p.type === 'mul') return [`${p.a}x`, eq, String(p.b)];
+  return [`${p.a}x`, '+', String(p.b), eq, String(p.c)];
+}
+
+let correctTokens = [];
+let slotValues = [];
+let trayTiles = [];
+let selectedTileId = null;
+
+function buildTileSet(p){
+  const tokens = equationTokens(p);
+  const usedNumbers = tokens.filter(t => /^\d+$/.test(t)).map(Number);
+  const decoys = [];
+  let guard = 0;
+  while(decoys.length < 2 && guard < 50){
+    guard++;
+    const candidate = Math.max(1, (p.x || 1) + Math.floor(Math.random() * 9) - 4);
+    if(!usedNumbers.includes(candidate) && !decoys.includes(candidate)) decoys.push(candidate);
+  }
+  const allValues = [...tokens, ...decoys.map(String)];
+  return allValues
+    .map(v => ({ sort: Math.random(), value: v }))
+    .sort((a, b) => a.sort - b.sort)
+    .map((o, idx) => ({ id: 'tile_' + idx + '_' + Math.random().toString(36).slice(2, 7), value: o.value, placed: false }));
+}
+
+function renderBuildStep(){
+  barModelEl.innerHTML = renderBarModel(problem);
+  correctTokens = equationTokens(problem);
+  trayTiles = buildTileSet(problem);
+  slotValues = new Array(correctTokens.length).fill(null);
+  selectedTileId = null;
+
+  eqSlotsEl.innerHTML = '';
+  correctTokens.forEach((_, idx) => {
+    const slot = document.createElement('div');
+    slot.className = 'eq-slot';
+    slot.dataset.index = idx;
+    slot.textContent = '_';
+    attachSlotHandlers(slot);
+    eqSlotsEl.appendChild(slot);
+  });
+
+  renderTray();
+}
+
+function renderTray(){
+  tileTrayEl.innerHTML = '';
+  trayTiles.filter(t => !t.placed).forEach(t => {
+    const chip = document.createElement('div');
+    chip.className = 'drag-tile';
+    chip.textContent = t.value;
+    chip.draggable = true;
+    chip.dataset.tileid = t.id;
+    chip.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', t.id);
+      chip.classList.add('dragging');
+    });
+    chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+    // Alternativa para touch/mobile: tocar la pieza y luego tocar el espacio
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.drag-tile.selected').forEach(el => el.classList.remove('selected'));
+      if(selectedTileId === t.id){
+        selectedTileId = null;
+      } else {
+        selectedTileId = t.id;
+        chip.classList.add('selected');
+      }
+    });
+    tileTrayEl.appendChild(chip);
+  });
+}
+
+function attachSlotHandlers(slotEl){
+  slotEl.addEventListener('dragover', (e) => { e.preventDefault(); slotEl.classList.add('dragover'); });
+  slotEl.addEventListener('dragleave', () => slotEl.classList.remove('dragover'));
+  slotEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    slotEl.classList.remove('dragover');
+    const tileId = e.dataTransfer.getData('text/plain');
+    placeTileInSlot(tileId, parseInt(slotEl.dataset.index, 10));
+  });
+  slotEl.addEventListener('click', () => {
+    const idx = parseInt(slotEl.dataset.index, 10);
+    if(slotValues[idx]){
+      returnTileToTray(idx);
+    } else if(selectedTileId){
+      placeTileInSlot(selectedTileId, idx);
+      selectedTileId = null;
+    }
+  });
+}
+
+function placeTileInSlot(tileId, slotIndex){
+  const tile = trayTiles.find(t => t.id === tileId);
+  if(!tile || tile.placed) return;
+
+  if(slotValues[slotIndex]) returnTileToTray(slotIndex);
+
+  tile.placed = true;
+  slotValues[slotIndex] = { tileId: tile.id, value: tile.value };
+
+  const slotEl = eqSlotsEl.children[slotIndex];
+  slotEl.textContent = tile.value;
+  slotEl.classList.add('filled');
+
+  renderTray();
+}
+
+function returnTileToTray(slotIndex){
+  const filled = slotValues[slotIndex];
+  if(!filled) return;
+  const tile = trayTiles.find(t => t.id === filled.tileId);
+  if(tile) tile.placed = false;
+  slotValues[slotIndex] = null;
+
+  const slotEl = eqSlotsEl.children[slotIndex];
+  slotEl.textContent = '_';
+  slotEl.classList.remove('filled');
+
+  renderTray();
+}
+
+function shakeSlots(){
+  Array.from(eqSlotsEl.children).forEach(el => {
+    el.classList.add('wrong-shake');
+    setTimeout(() => el.classList.remove('wrong-shake'), 400);
+  });
+}
+
+checkEquationBtn.addEventListener('click', () => {
+  if(slotValues.some(v => v === null)){
+    shakeSlots();
+    return;
+  }
+
+  const built = slotValues.map(v => v.value);
+  const isCorrect = built.length === correctTokens.length && built.every((v, i) => v === correctTokens[i]);
+
+  if(isCorrect){
+    maxRespond(
+      `${MAX_PERSONA} El estudiante acaba de armar correctamente la ecuación "${currentInitialEq}" a partir de esta historia: "${storyText.textContent}". Felicítalo brevemente (1-2 frases) por haber traducido el problema a una ecuación, y dile que ahora la van a resolver juntos.`,
+      '¡Excelente! Armaste la ecuación correctamente. Ahora vamos a resolverla.'
+    );
+    setTimeout(proceedToSolve, 900);
+  } else {
+    shakeSlots();
+    maxRespond(
+      `${MAX_PERSONA} El estudiante intentó armar la ecuación a partir de esta historia: "${storyText.textContent}" pero el orden de las piezas no es correcto todavía. Sin decirle la respuesta ni el orden correcto, hazle una pregunta guía breve (1-2 frases) que lo ayude a revisar la historia de nuevo.`,
+      'Casi, revisa el orden de las piezas comparando con la historia.'
+    );
+  }
+});
+
+helpBuildBtn.addEventListener('click', () => {
+  showHint(
+    `${MAX_PERSONA} El estudiante está armando la ecuación de esta historia: "${storyText.textContent}" y necesita ayuda. Dale una pista breve (1-2 frases) sobre el orden lógico de las piezas, sin darle la ecuación completa.`,
+    'Piensa: ¿qué va primero, la incógnita o el número que ya conocemos?'
+  );
+});
+
+// Punto de encuentro entre ambos modos: aquí se revela/continúa con el
+// desarrollo paso a paso de la ecuación (ya sea directo o tras armarla)
+function proceedToSolve(){
+  storyPanel.classList.add('hidden');
+  equationHistoryEl.classList.remove('hidden');
+  equationHistoryEl.innerHTML = '';
+  addHistoryLine(currentInitialEq, true);
+  buildProgress();
+  renderOperationStep();
+}
+
+// ---------------------------------------------------------------
+// 2.5. CEREBRO PEDAGÓGICO: llamadas al servidor local, que a su vez
+//      llama a la API de Claude con TU clave (nunca expuesta al navegador)
+// ---------------------------------------------------------------
+async function askMaxAI(prompt){
+  try{
+    const res = await fetch('/api/max-feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    if(data.error){
+      console.error('Error del servidor de Max:', data.error);
+      return null;
+    }
+    return data.text;
+  }catch(err){
+    console.error('No se pudo contactar al servidor de Max:', err);
+    return null;
+  }
+}
+
+// Pide feedback a la IA y lo hace hablar; si falla, usa un mensaje de respaldo
+// para que la clase nunca se quede "muda" por un problema de red.
+async function maxRespond(prompt, fallback){
+  maxSpeech.textContent = 'Max está pensando...';
+  const aiText = await askMaxAI(prompt);
+  speakAsMax(aiText || fallback);
+}
+
+function buildPersona(name){
+  const who = name ? `El estudiante se llama ${name}; dirígete a él o ella por su nombre de vez en cuando (no en cada frase).` : '';
+  return `Eres "Max", un profesor virtual de álgebra para niños de 4to y 5to grado de primaria en Perú. ${who} Hablas en español, con frases cortas (máximo 2), tono cálido, paciente y motivador, como un profesor cercano. Nunca reveles resultados numéricos que el niño todavía no ha calculado.`;
+}
+let MAX_PERSONA = buildPersona('');
+
+function renderOperationStep(){
+  const step = steps[stepIndex];
+
+  if(step.skipOpChoice){
+    // Este paso es una simplificación (ej. combinar términos semejantes),
+    // no una "operación en ambos lados", así que vamos directo a resolverlo.
+    revealArithmeticForStep(step);
+    return;
+  }
+
+  stepAnswer.classList.add('hidden');
+  stepOperation.classList.remove('hidden');
+
+  const relWord = (problem.symbol && problem.symbol !== '=') ? 'desigualdad' : 'igualdad';
+  opQuestionLabel.innerHTML = `¿Qué debemos hacer en <u>ambos lados</u> de la ${relWord}?`;
+
+  const opts = Array.from(new Set([step.opLabel, ...step.distractors])).sort(() => Math.random() - 0.5);
+  operationTilesEl.innerHTML = '';
+  opts.forEach(label => {
+    const btn = document.createElement('button');
+    btn.className = 'tile';
+    btn.style.width = 'auto';
+    btn.style.padding = '0 14px';
+    btn.textContent = label;
+    btn.addEventListener('click', () => checkOperation(label, step.opLabel, btn, step));
+    operationTilesEl.appendChild(btn);
+  });
+}
+
+function checkOperation(chosen, correct, btnEl, step){
+  if(chosen === correct){
+    btnEl.classList.add('correct-op');
+    maxRespond(
+      `${MAX_PERSONA} El estudiante está resolviendo la ecuación "${currentInitialEq}" y en el paso actual eligió correctamente la operación "${step.opLabel}" para seguir despejando la x. Dile en 1-2 frases que acertó y anímalo a resolver ahora la operación aritmética que aparece en la pizarra.`,
+      '¡Exacto! Ahora resolvamos esa operación.'
+    );
+    setTimeout(() => revealArithmeticForStep(step), 600);
+  } else {
+    btnEl.classList.add('wrong-op');
+    maxRespond(
+      `${MAX_PERSONA} El estudiante está resolviendo "${currentInitialEq}" y eligió la operación "${chosen}", que NO es la correcta para despejar la x en este paso. Dale una pista breve (1-2 frases) para que piense de nuevo, SIN decirle cuál es la operación correcta.`,
+      'No es esa. Piensa qué operación deshace lo que le están haciendo a la x.'
+    );
+    setTimeout(() => btnEl.classList.remove('wrong-op'), 900);
+  }
+}
+
+// Muestra la ecuación intermedia (con la operación ya escrita, sin resolver)
+// y pasa a la parte aritmética. Evita duplicar la línea si es idéntica a la
+// última mostrada (ej. el primer paso de "términos semejantes").
+function revealArithmeticForStep(step){
+  const lastLine = equationHistoryEl.lastElementChild;
+  if(!lastLine || lastLine.textContent !== step.equationDuring){
+    addHistoryLine(step.equationDuring, true);
+  }
+  stepOperation.classList.add('hidden');
+  stepAnswer.classList.remove('hidden');
+  renderArithmeticStep(step);
+}
+
+function renderArithmeticStep(step){
+  answerLabel.textContent = `Resuelve: ${step.arithmetic} = ?`;
+  const answer = step.target;
+  const options = new Set([answer]);
+  while(options.size < 4){
+    options.add(Math.max(0, answer + (Math.floor(Math.random()*7) - 3)));
+  }
+  const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+
+  tilesEl.innerHTML = '';
+  shuffled.forEach(num => {
+    const btn = document.createElement('button');
+    btn.className = 'tile';
+    btn.textContent = num;
+    btn.addEventListener('click', () => checkArithmetic(num, answer, step));
+    tilesEl.appendChild(btn);
+  });
+}
+
+// Construye la línea final mostrando los números naturales (0,1,2,...) que
+// cumplen la desigualdad. Para > y ≥ la lista es infinita (se corta con "...").
+// Para < y ≤ la lista es finita, empezando en 0.
+function solutionSetLine(p){
+  const sym = p.symbol;
+  if(!sym || sym === '=') return null;
+
+  const x = p.x;
+  let values = [];
+  let openEnd = false;
+
+  if(sym === '>' || sym === '≥'){
+    const start = sym === '>' ? x + 1 : x;
+    values = [start, start + 1, start + 2, start + 3, start + 4];
+    openEnd = true;
+  } else {
+    const end = sym === '<' ? x - 1 : x;
+    if(end < 0) return `x ∈ ∅ (ningún número natural cumple)`;
+    for(let v = 0; v <= end; v++) values.push(v);
+    if(values.length > 10){
+      values = [...values.slice(0, 6), '...', end];
+    }
+  }
+
+  return `x ∈ {${values.join(', ')}${openEnd ? ', ...' : ''}}`;
+}
+
+function checkArithmetic(given, correct, step){
+  if(given === correct){
+    addHistoryLine(step.equationAfter, stepIndex < steps.length - 1);
+    stepIndex++;
+    if(stepIndex < steps.length){
+      maxRespond(
+        `${MAX_PERSONA} El estudiante resolvió correctamente la operación "${step.arithmetic} = ${step.target}" dentro del desarrollo de "${currentInitialEq}". Felicítalo en 1-2 frases y anímalo a seguir con el siguiente paso para terminar de despejar la x.`,
+        '¡Bien! Sigamos despejando.'
+      );
+      stepOperation.classList.remove('hidden');
+      stepAnswer.classList.add('hidden');
+      renderOperationStep();
+    } else {
+      const solLine = solutionSetLine(problem);
+      if(solLine) addHistoryLine(solLine, true);
+      finishProblem();
+    }
+  } else {
+    maxRespond(
+      `${MAX_PERSONA} El estudiante intentó resolver la operación "${step.arithmetic}" pero dio una respuesta incorrecta. Dale una pista breve (1-2 frases) sin revelar el resultado, animándolo a volver a intentar esa cuenta.`,
+      'Casi, revisa esa cuenta e inténtalo de nuevo.'
+    );
+  }
+}
+
+function finishProblem(){
+  correctInLevel++;
+  const leveledUp = correctInLevel >= CORRECT_TO_LEVEL_UP && level < MODE_MAX_LEVEL[currentMode];
+  if(leveledUp){
+    level++;
+    correctInLevel = 0;
+  }
+
+  saveProgress();
+
+  const isIneq = problem.symbol && problem.symbol !== '=';
+  const resultDesc = isIneq
+    ? `"x ${problem.symbol} ${problem.x}", es decir, los números naturales ${solutionSetLine(problem)}`
+    : `"x = ${problem.x}"`;
+
+  maxRespond(
+    `${MAX_PERSONA} El estudiante terminó de despejar ${isIneq ? 'la inecuación' : 'la ecuación'} "${currentInitialEq}" y llegó correctamente a ${resultDesc}. ${leveledUp ? 'Además acaba de subir de nivel de dificultad.' : ''} Felicítalo con entusiasmo en 1-2 frases, en un tono cálido apropiado para un niño de primaria.`,
+    leveledUp
+      ? '¡Excelente! Terminaste el ejercicio y subiste de nivel. Vamos con algo un poco más difícil.'
+      : '¡Muy bien! Despejaste la x correctamente. Vamos con el siguiente ejercicio.'
+  );
+
+  stepOperation.classList.add('hidden');
+  stepAnswer.classList.add('hidden');
+  nextBtn.classList.remove('hidden');
+}
+
+function speakAsMax(text){
+  maxSpeech.textContent = text;
+  // Placeholder de voz: usa la síntesis del navegador.
+  // En producción esto se reemplaza por ElevenLabs/Azure TTS
+  // enviado hacia el CABLE Input para que VSeeFace haga el lip sync.
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'es-ES';
+  const maleVoice = pickMaleSpanishVoice();
+  if(maleVoice) utter.voice = maleVoice;
+  utter.pitch = 0.85;
+  speechSynthesis.speak(utter);
+}
+
+// Intenta encontrar una voz masculina en español entre las disponibles en el navegador.
+let cachedVoices = [];
+function loadVoices(){ cachedVoices = speechSynthesis.getVoices(); }
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function pickMaleSpanishVoice(){
+  const spanish = cachedVoices.filter(v => /es/i.test(v.lang));
+  const maleNames = /jorge|diego|pablo|carlos|male|hombre|miguel|enrique/i;
+  const male = spanish.find(v => maleNames.test(v.name));
+  return male || spanish[0] || null;
+}
+
+nextBtn.addEventListener('click', () => {
+  current++;
+  renderProblem();
+});
+
+document.getElementById('sendTextBtn').addEventListener('click', () => {
+  const val = parseInt(document.getElementById('textAnswer').value, 10);
+  if(!isNaN(val) && !stepAnswer.classList.contains('hidden')){
+    checkArithmetic(val, steps[stepIndex].target, steps[stepIndex]);
+    document.getElementById('textAnswer').value = '';
+  }
+});
+
+// ---------------------------------------------------------------
+// 3. RESPUESTA POR VOZ (Web Speech API - reconocimiento)
+//    En producción se puede sustituir por Whisper para más precisión
+// ---------------------------------------------------------------
+const micBtn = document.getElementById('micBtn');
+let recognition = null;
+
+if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'es-ES';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => micBtn.classList.add('listening');
+  recognition.onend = () => micBtn.classList.remove('listening');
+
+  recognition.onresult = (event) => {
+    const spoken = event.results[0][0].transcript;
+    const match = spoken.match(/-?\d+/);
+    if(match && !stepAnswer.classList.contains('hidden')){
+      const given = parseInt(match[0], 10);
+      checkArithmetic(given, steps[stepIndex].target, steps[stepIndex]);
+    } else if(!match){
+      speakAsMax('No escuché bien un número, ¿puedes decirlo de nuevo?');
+    }
+  };
+
+  micBtn.addEventListener('click', () => recognition.start());
+} else {
+  micBtn.addEventListener('click', () => {
+    speakAsMax('Tu navegador no soporta reconocimiento de voz. Usa el cuadro de texto por ahora.');
+  });
+}
+
+// ---------------------------------------------------------------
+// 4. CHAT LIBRE CON MAX (conversación con memoria real)
+//    A diferencia del feedback automático, aquí SÍ mantenemos el
+//    historial completo y lo reenviamos en cada turno, para que
+//    Max recuerde de qué se ha hablado.
+// ---------------------------------------------------------------
+const chatMessagesEl = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const chatSendBtn = document.getElementById('chatSendBtn');
+
+let chatHistory = []; // [{role: 'user'|'assistant', content: '...'}]
+const MAX_CHAT_HISTORY = 12; // evita que el prompt crezca sin límite
+
+function addChatMessage(role, text){
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + (role === 'user' ? 'user' : 'max');
+  div.textContent = text;
+  chatMessagesEl.appendChild(div);
+  chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+}
+
+async function sendChatMessage(){
+  const text = chatInput.value.trim();
+  if(!text) return;
+
+  addChatMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  chatHistory = chatHistory.slice(-MAX_CHAT_HISTORY);
+  chatInput.value = '';
+
+  const systemPrompt = `${MAX_PERSONA} El niño está trabajando en el ejercicio con esta ecuación: "${currentInitialEq || 'todavía no ha empezado ningún ejercicio'}". Responde sus preguntas en máximo 2-3 frases, en español, ayudándolo a razonar sin resolverle todo de una sola vez.`;
+
+  addChatMessage('max', 'Max está pensando...');
+  const thinkingBubble = chatMessagesEl.lastElementChild;
+
+  try{
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: chatHistory, system: systemPrompt })
+    });
+    const data = await res.json();
+    const reply = data.text || 'Se me trabó la conexión, ¿puedes repetir la pregunta?';
+    thinkingBubble.textContent = reply;
+    chatHistory.push({ role: 'assistant', content: reply });
+    chatHistory = chatHistory.slice(-MAX_CHAT_HISTORY);
+    speakAsMax(reply);
+  }catch(err){
+    thinkingBubble.textContent = 'No pude conectarme ahora mismo. Intenta de nuevo en un momento.';
+  }
+}
+
+chatSendBtn.addEventListener('click', sendChatMessage);
+chatInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') sendChatMessage();
+});
+</script>
+
+</body>
+</html>
